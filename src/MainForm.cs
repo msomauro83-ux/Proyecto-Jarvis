@@ -109,7 +109,7 @@ namespace Jarvis
             Panel sidebar = new Panel { Dock = DockStyle.Left, Width = 205, BackColor = Color.FromArgb(14, 22, 30), Padding = new Padding(20) };
             Label brand = LabelAt("J A R V I S", 14, Ink, FontStyle.Bold);
             brand.SetBounds(22, 30, 170, 28);
-            Label edition = LabelAt("PRE RELEASE  /  0.4.4", 8, Muted, FontStyle.Regular);
+            Label edition = LabelAt("PRE RELEASE  /  0.4.6", 8, Muted, FontStyle.Regular);
             edition.SetBounds(23, 62, 170, 24);
             Label initial = LabelAt("V", 32, Mint, FontStyle.Bold);
             initial.SetBounds(26, 116, 66, 65);
@@ -390,12 +390,14 @@ namespace Jarvis
             wake.SetBounds(354, 53, 260, 32);
             identity.Controls.AddRange(new Control[] { nameLabel, user, wake });
 
-            Panel options = Card(flow, 155);
+            Panel options = Card(flow, 183);
             CheckBox speak = new CheckBox { Text = "Confirmar acciones con la voz local de Windows", Checked = settings.SpeakLocal, ForeColor = Ink, Location = new Point(20, 19), Size = new Size(570, 30), FlatStyle = FlatStyle.Flat };
             Label voice = LabelAt("Voz preferida: Microsoft Sabina · Español (México)", 9, Muted, FontStyle.Regular);
             voice.SetBounds(42, 51, 575, 27);
-            CheckBox startup = new CheckBox { Text = "Iniciar en la bandeja al entrar a Windows con el micrófono activo", Checked = !testMode && StartupRegistration.IsEnabled, ForeColor = Ink, Location = new Point(20, 91), Size = new Size(620, 35), FlatStyle = FlatStyle.Flat };
-            options.Controls.AddRange(new Control[] { speak, voice, startup });
+            Label language = LabelAt("Reconocimiento preferido: Español (México) · es-MX", 9, Muted, FontStyle.Regular);
+            language.SetBounds(42, 78, 575, 27);
+            CheckBox startup = new CheckBox { Text = "Iniciar en la bandeja al entrar a Windows con el micrófono activo", Checked = !testMode && StartupRegistration.IsEnabled, ForeColor = Ink, Location = new Point(20, 119), Size = new Size(620, 35), FlatStyle = FlatStyle.Flat };
+            options.Controls.AddRange(new Control[] { speak, voice, language, startup });
             Panel actions = Card(flow, 71);
             actions.BackColor = Back;
             Button save = ButtonOf("Guardar ajustes", true);
@@ -519,13 +521,12 @@ namespace Jarvis
             int session = ++generation;
             inputDeviceName = await Task.Run(() => AudioInput.DefaultName());
             if (session != generation || exiting) return;
-            SetStatus("Preparando el micrófono…", "Cargando el reconocimiento de voz en español.");
+            SetStatus("Preparando el micrófono…", "Cargando el reconocimiento de voz; preferencia: español de México.");
             LocalSpeech speech = new LocalSpeech();
             local = speech;
             speech.Heard += s => Ui(async delegate
             {
-                if (generation != session || !listening) return;
-                await ExecuteLocalAsync(s, true);
+                await ReceiveVoiceAsync(s, session);
             });
             speech.Error += s => Ui(async delegate
             {
@@ -546,7 +547,7 @@ namespace Jarvis
             listening = true;
             RefreshAudioUi();
             SetStatus("Te escucho, " + settings.UserName, "Di «Vale, abre Electro Play» o «Vale, abre Twitch en el navegador».");
-            AddActivity("Sistema", "Escucha local activada. El audio se procesa en este PC.");
+            AddActivity("Sistema", "Escucha local activada: " + LocalSpeech.SpanishRecognizerName() + ". El audio se procesa en este PC.");
             RefreshStatus();
         }
 
@@ -678,6 +679,36 @@ namespace Jarvis
             catch (Exception ex) { AddActivity("Vale", "No pude hacerlo: " + SafeError(ex)); }
         }
 
+        private Task ReceiveVoiceAsync(string text, int session)
+        {
+            if (session != generation || !listening || exiting) return Task.FromResult(true);
+            return ExecuteLocalAsync(text, true);
+        }
+
+        internal async Task<bool> CheckTrayVoiceForTestAsync()
+        {
+            if (!testMode) throw new InvalidOperationException();
+            listening = true;
+            int session = ++generation;
+            IntPtr window = Handle;
+            await HandleAssistantCommandAsync("Vale, cierra Jarvis");
+            int count = history.Count;
+            await ReceiveVoiceAsync("Vale, me escuchas", session);
+            if (Visible || !listening || history.Count != count + 2) return false;
+            await ReceiveVoiceAsync("Vale, abre Jarvis", session);
+            if (!Visible || Handle != window || !listening) return false;
+            WindowState = FormWindowState.Minimized;
+            Hide();
+            await ReceiveVoiceAsync("Vale, abre Vale", session);
+            if (!Visible || WindowState != FormWindowState.Normal || !listening) return false;
+            await StopListeningAsync();
+            Hide();
+            await ReceiveVoiceAsync("Vale, abre Jarvis", session);
+            if (Visible || listening) return false;
+            Restore();
+            return true;
+        }
+
         private static bool RequiresTarget(CommandPlan plan)
         {
             return plan.Action == "type_text" || plan.Action == "shortcut";
@@ -693,6 +724,7 @@ namespace Jarvis
         private static string SafeError(Exception ex)
         {
             if (ex is InvalidOperationException || ex is ArgumentException) return ex.Message;
+            if (ex is TimeoutException) return ex.Message;
             if (ex is UnauthorizedAccessException) return "Windows no dio permiso. Revisa los permisos del micrófono o de la aplicación de destino.";
             if (ex is System.IO.FileNotFoundException) return ex.Message;
             if (ex is System.IO.IOException) return "No pude acceder al archivo o dispositivo. Revisa que esté disponible.";

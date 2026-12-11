@@ -5,6 +5,64 @@ namespace Jarvis
 {
     internal static class AudioInput
     {
+        internal static IDisposable WatchLevel(Action<float> handler)
+        {
+            IDevices enumerator = null;
+            IDevice device = null;
+            object instance = null;
+            try
+            {
+                enumerator = (IDevices)new Enumerator();
+                if (enumerator.GetDefaultAudioEndpoint(1, 0, out device) < 0) return null;
+                Guid iid = new Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064");
+                if (device.Activate(ref iid, 23, IntPtr.Zero, out instance) < 0) return null;
+                Meter meter = new Meter((IAudioMeter)instance, handler);
+                instance = null;
+                return meter;
+            }
+            catch (COMException) { return null; }
+            finally
+            {
+                if (instance != null) Marshal.ReleaseComObject(instance);
+                if (device != null) Marshal.ReleaseComObject(device);
+                if (enumerator != null) Marshal.ReleaseComObject(enumerator);
+            }
+        }
+        private sealed class Meter : IDisposable
+        {
+            private readonly object gate = new object();
+            private IAudioMeter meter;
+            private System.Threading.Timer timer;
+            internal Meter(IAudioMeter value, Action<float> handler)
+            {
+                meter = value;
+                timer = new System.Threading.Timer(delegate
+                {
+                    float level;
+                    lock (gate)
+                    {
+                        if (meter == null) return;
+                        try { if (meter.GetPeakValue(out level) < 0) return; }
+                        catch (COMException) { return; }
+                    }
+                    handler(level);
+                }, null, 100, 100);
+            }
+            public void Dispose()
+            {
+                lock (gate)
+                {
+                    if (timer != null) { timer.Dispose(); timer = null; }
+                    if (meter != null) { Marshal.ReleaseComObject(meter); meter = null; }
+                }
+            }
+        }
+        [ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IAudioMeter
+        {
+            [PreserveSig] int GetPeakValue(out float peak);
+        }
+
         public static string DefaultName()
         {
             IDevices enumerator = null;

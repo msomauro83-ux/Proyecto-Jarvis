@@ -2,6 +2,9 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
+using System.Threading;
+using System.Windows.Forms;
 using System.Speech.AudioFormat;
 using System.Speech.Recognition;
 using System.Speech.Synthesis;
@@ -9,16 +12,27 @@ using Jarvis;
 
 internal static class SpeechIntegrationTests
 {
+    [STAThread]
     private static int Main()
     {
         try
         {
-            RecognizerInfo info = SpeechRecognitionEngine.InstalledRecognizers().FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "es");
+            RecognizerInfo info = LocalSpeech.PreferredRecognizer();
+            if ((info == null || info.Culture.Name != "es-MX") && WindowsSpeech.HasMexicanRecognizer())
+            {
+                using (var mexicanSpeaker = LocalSpeech.CreateSpeaker())
+                {
+                    if (mexicanSpeaker.Voice.Culture.Name != "es-MX") throw new Exception("La voz debe usar es-MX.");
+                    VerifyDesktopRecognition(mexicanSpeaker);
+                }
+                return 0;
+            }
             if (info == null) throw new Exception("No hay un reconocedor de español instalado.");
-            using (SpeechSynthesizer speaker = new SpeechSynthesizer())
+            using (SpeechSynthesizer speaker = LocalSpeech.CreateSpeaker())
             using (SpeechRecognitionEngine recognizer = new SpeechRecognitionEngine(info))
             {
-                InstalledVoice voice = speaker.GetInstalledVoices().FirstOrDefault(v => v.Enabled && v.VoiceInfo.Culture.TwoLetterISOLanguageName == "es");
+                InstalledVoice voice = speaker.GetInstalledVoices().FirstOrDefault(v => v.Enabled && v.VoiceInfo.Culture.Equals(info.Culture))
+                    ?? speaker.GetInstalledVoices().FirstOrDefault(v => v.Enabled && v.VoiceInfo.Culture.TwoLetterISOLanguageName == "es");
                 if (voice == null) throw new Exception("La prueba necesita una voz de síntesis española instalada.");
                 speaker.SelectVoice(voice.VoiceInfo.Name);
                 recognizer.LoadGrammar(SpeechGrammar.CreateCommandGrammar(info.Culture));
@@ -59,6 +73,60 @@ internal static class SpeechIntegrationTests
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+    }
+    private static void VerifyDesktopRecognition(SpeechSynthesizer speaker)
+    {
+        string wave = Path.Combine(Path.GetTempPath(), "Jarvis-tray-test-" + Guid.NewGuid().ToString("N") + ".wav");
+        try
+        {
+            var prompt = new PromptBuilder(speaker.Voice.Culture);
+            foreach (string text in new[] { "Vale me escuchas" })
+            {
+                prompt.AppendText(text);
+                prompt.AppendBreak(TimeSpan.FromSeconds(2));
+            }
+            speaker.SetOutputToWaveFile(wave, new SpeechAudioFormatInfo(16000, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
+            speaker.Speak(prompt);
+            speaker.SetOutputToNull();
+            using (var form = new Form { ShowInTaskbar = false, Opacity = 0 })
+            {
+                foreach (string state in new[] { "visible", "minimizada", "bandeja" })
+                {
+                    form.Show();
+                    form.WindowState = state == "minimizada" ? FormWindowState.Minimized : FormWindowState.Normal;
+                    if (state == "bandeja") form.Hide();
+                    Application.DoEvents();
+                    using (var ended = new ManualResetEventSlim(false))
+                    using (var recognizer = new WindowsSpeech())
+                    {
+                        var heard = new List<string>();
+                        string error = null;
+                        recognizer.Diagnostic += Console.WriteLine;
+                        recognizer.Heard += text => { heard.Add(text); ended.Set(); };
+                        recognizer.Error += message => { error = message; ended.Set(); };
+                        recognizer.InputEnded += () => ended.Set();
+                        recognizer.Start(wave);
+                        if (!ended.Wait(TimeSpan.FromSeconds(45))) throw new Exception("La prueba de voz en " + state + " excedió el tiempo límite.");
+                        recognizer.Dispose();
+                        if (error != null) throw new Exception(error);
+                        foreach (string expected in new[] { "Vale me escuchas" })
+                        {
+                            var wanted = CommandParser.Parse(expected);
+                            var host = CommandParser.ParseAssistantCommand(expected);
+                            if (!heard.Any(text => wanted != null
+                                ? CommandParser.Parse(text) != null && CommandParser.Parse(text).Action == wanted.Action && CommandParser.Parse(text).Value == wanted.Value
+                                : CommandParser.ParseAssistantCommand(text) == host))
+                                throw new Exception("No se reconoció «" + expected + "» con ventana " + state);
+                        }
+                        if (heard.Count != 1) throw new Exception("La prueba debe reconocer exactamente una frase en " + state + ": " + String.Join("; ", heard));
+                        if (recognizer.IsListening) throw new Exception("La escucha debe quedar detenida al desechar el motor.");
+                        Console.WriteLine("OK: es-MX reconoce la prueba de voz con ventana " + state + " y libera el motor al detenerlo. Sin micrófono, reproducción ni acciones del PC.");
+                    }
+                }
+                form.Close();
+            }
+        }
+        finally { speaker.SetOutputToNull(); if (File.Exists(wave)) File.Delete(wave); }
     }
     private static void Verify(SpeechSynthesizer speaker, SpeechRecognitionEngine recognizer, string phrase, bool expected)
     {

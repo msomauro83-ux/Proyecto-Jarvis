@@ -10,6 +10,8 @@ namespace Jarvis
     public sealed class LocalSpeech : IDisposable
     {
         private SpeechRecognitionEngine recognizer;
+        private WindowsSpeech windowsSpeech;
+        private IDisposable inputMeter;
         private SpeechSynthesizer speaker;
         private bool disposed;
         private volatile bool speaking;
@@ -24,17 +26,39 @@ namespace Jarvis
 
         public static string SpanishRecognizerName()
         {
-            RecognizerInfo info = SpeechRecognitionEngine.InstalledRecognizers().FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "es");
+            RecognizerInfo info = PreferredRecognizer();
+            if ((info == null || info.Culture.Name != "es-MX") && WindowsSpeech.HasMexicanRecognizer()) return "Español (México) · es-MX";
             return info == null ? null : info.Culture.DisplayName;
+        }
+
+        internal static RecognizerInfo PreferredRecognizer()
+        {
+            return SpeechRecognitionEngine.InstalledRecognizers().FirstOrDefault(r => String.Equals(r.Culture.Name, "es-MX", StringComparison.OrdinalIgnoreCase))
+                ?? SpeechRecognitionEngine.InstalledRecognizers().FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "es");
         }
 
         public void Start()
         {
             if (disposed) throw new ObjectDisposedException("LocalSpeech");
             if (IsListening) return;
-            RecognizerInfo info = SpeechRecognitionEngine.InstalledRecognizers().FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "es");
+            RecognizerInfo info = PreferredRecognizer();
+            if ((info == null || info.Culture.Name != "es-MX") && WindowsSpeech.HasMexicanRecognizer())
+            {
+                windowsSpeech = new WindowsSpeech();
+                windowsSpeech.Heard += text => { Action<string> handler = Heard; if (IsListening && !speaking && handler != null) handler(text); };
+                windowsSpeech.Diagnostic += message => { if (!speaking) Report(message, true); };
+                windowsSpeech.Error += message => { IsListening = false; Action<string> handler = Error; if (handler != null) handler(message); };
+                try
+                {
+                    windowsSpeech.Start();
+                    IsListening = windowsSpeech.IsListening;
+                    inputMeter = AudioInput.WatchLevel(level => { Action<float> handler = Level; if (IsListening && handler != null) handler(level); });
+                }
+                catch { Stop(); throw; }
+                return;
+            }
             if (info == null)
-                throw new InvalidOperationException("Instala el reconocimiento de voz en español en Configuración de Windows > Hora e idioma > Voz.");
+                throw new InvalidOperationException("Jarvis no encontró reconocimiento local en español. Revisa «Reconocimiento de voz» en las opciones de idioma de Español (México). «Texto a voz» instala las voces de lectura.");
             try
             {
                 recognizer = new SpeechRecognitionEngine(info);
@@ -53,7 +77,7 @@ namespace Jarvis
                 recognizer.EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(950);
                 IsListening = true;
                 recognizer.RecognizeAsync(RecognizeMode.Multiple);
-                Report("Motor de español listo. Di «Vale, me escuchas».", true);
+                Report("Motor " + info.Culture.DisplayName + " · " + info.Culture.Name + " listo. Di «Vale, me escuchas».", true);
             }
             catch
             {
@@ -173,6 +197,12 @@ namespace Jarvis
         public void Stop()
         {
             IsListening = false;
+            IDisposable oldMeter = inputMeter;
+            inputMeter = null;
+            if (oldMeter != null) oldMeter.Dispose();
+            WindowsSpeech oldWindows = windowsSpeech;
+            windowsSpeech = null;
+            if (oldWindows != null) oldWindows.Dispose();
             if (speaker != null) { speaker.SpeakAsyncCancelAll(); speaking = false; }
             SpeechRecognitionEngine old = recognizer;
             recognizer = null;

@@ -11,6 +11,7 @@ New-Item -ItemType Directory -Path $buildOutputDirectory -Force | Out-Null
 $sourceFiles = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'src') -Filter '*.cs' | Select-Object -ExpandProperty FullName)
 $compilerArguments = @('/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/utf8output', '/codepage:65001', '/warn:4', ('/out:' + (Join-Path $buildOutputDirectory 'Jarvis.exe')), ('/win32manifest:' + (Join-Path $projectRoot 'app.manifest')), '/reference:System.dll', '/reference:System.Core.dll', '/reference:System.Drawing.dll', '/reference:System.Windows.Forms.dll', '/reference:System.Web.Extensions.dll', ('/reference:' + $speechAssembly))
 if (Test-Path -LiteralPath (Join-Path $projectRoot 'assets\jarvis.ico')) { $compilerArguments += ('/win32icon:' + (Join-Path $projectRoot 'assets\jarvis.ico')) }
+$compilerArguments += & (Join-Path $projectRoot 'speech-references.ps1')
 & $compiler @compilerArguments @sourceFiles
 if ($LASTEXITCODE -ne 0) { throw 'La compilacion de Jarvis fallo.' }
 Copy-Item -LiteralPath (Join-Path $projectRoot 'Jarvis.exe.config') -Destination (Join-Path $buildOutputDirectory 'Jarvis.exe.config') -Force

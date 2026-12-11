@@ -48,6 +48,7 @@ namespace Jarvis
                             form.WindowState = FormWindowState.Minimized;
                             if (!form.HandleAssistantCommandAsync("Vale, abre Vale").GetAwaiter().GetResult() || form.WindowState != FormWindowState.Normal) return 1;
                             if (form.HandleAssistantCommandAsync("cierra Jarvis").GetAwaiter().GetResult() || !form.Visible) return 1;
+                            if (!form.CheckTrayVoiceForTestAsync().GetAwaiter().GetResult()) return 1;
                             form.ShowPreviewPage("Actividad");
                             form.ShowPreviewPage("Aplicaciones");
                             Application.DoEvents();

@@ -99,6 +99,7 @@ namespace JarvisTests
                 Check(invalidPlanRejected, "Execute revalida antes de ejecutar");
                 TestStartupCommand();
                 TestPreferredVoice();
+                TestMexicanRecognition();
                 TestSettingsMigration();
                 assertions += AppCatalogTests.Run();
                 Console.WriteLine("OK: " + assertions + " comprobaciones locales, sin ejecutar acciones.");
@@ -181,6 +182,41 @@ namespace JarvisTests
                 else
                     Check(speaker.Voice != null, "Sin voces en español se conserva la voz disponible de Windows");
             }
+        }
+
+        private static void TestMexicanRecognition()
+        {
+            foreach (string phrase in new[] { "Vale me escuchas", "Vale abre Jarvis", "Vale abre meta lol" })
+            {
+                Check(SpeechGrammar.AcceptsDesktop(phrase, 1, 1), "La escucha de escritorio acepta confianza alta: " + phrase);
+                Check(SpeechGrammar.AcceptsDesktop(phrase, 0, 0), "La escucha de escritorio acepta confianza normal: " + phrase);
+                Check(!SpeechGrammar.AcceptsDesktop(phrase, -1, 1), "La escucha de escritorio rechaza confianza baja: " + phrase);
+                Check(!SpeechGrammar.AcceptsDesktop(phrase, 1, -1), "La escucha de escritorio rechaza Vale con confianza baja: " + phrase);
+            }
+            foreach (string phrase in new[] { "abre Jarvis", "dale abre Jarvis", "hola abre Jarvis", "Vale abre meta lol y apaga el equipo", "Vale ejecuta powershell -Command whoami" })
+                Check(!SpeechGrammar.AcceptsDesktop(phrase, 1, 1), "La escucha de escritorio exige Vale y una acción exacta: " + phrase);
+            var high = Windows.Media.SpeechRecognition.SpeechRecognitionConfidence.High;
+            var medium = Windows.Media.SpeechRecognition.SpeechRecognitionConfidence.Medium;
+            var low = Windows.Media.SpeechRecognition.SpeechRecognitionConfidence.Low;
+            var rejected = Windows.Media.SpeechRecognition.SpeechRecognitionConfidence.Rejected;
+            foreach (string phrase in new[] { "Vale me escuchas", "Vale abre calculadora", "Vale por favor abre navegador por favor", "Vale cancela la acción" })
+            {
+                Check(SpeechGrammar.AcceptsWindows(phrase, high), "Comando mexicano válido: " + phrase);
+                Check(SpeechGrammar.AcceptsWindows(phrase, medium), "Comando mexicano con confianza media: " + phrase);
+                Check(!SpeechGrammar.AcceptsWindows(phrase, low), "La confianza baja no ejecuta acciones: " + phrase);
+                Check(!SpeechGrammar.AcceptsWindows(phrase, rejected), "Un rechazo no ejecuta acciones: " + phrase);
+            }
+            foreach (string phrase in new[] { null, "", "Vale", "abre calculadora", "dale abre calculadora", "sale abre calculadora", "hola abre calculadora", "oye abre calculadora", "Vale borra todos los documentos", "Vale ejecuta powershell -Command whoami" })
+                Check(!SpeechGrammar.AcceptsWindows(phrase, high), "El motor mexicano exige Vale y una acción conocida: " + phrase);
+            var grammar = new System.Xml.XmlDocument();
+            grammar.LoadXml(SpeechGrammar.CreateWindowsGrammar("es-MX"));
+            Equal("es-MX", grammar.DocumentElement.GetAttribute("lang", "http://www.w3.org/XML/1998/namespace"), "La gramática mexicana conserva es-MX");
+            var namespaces = new System.Xml.XmlNamespaceManager(grammar.NameTable);
+            namespaces.AddNamespace("g", "http://www.w3.org/2001/06/grammar");
+            Check(grammar.SelectNodes("//g:rule/g:item[@repeat='0-1']/g:one-of/g:item", namespaces).Count == 5, "La gramática conserva alternativas a Vale para no forzar la palabra de activación");
+            var desktop = LocalSpeech.PreferredRecognizer();
+            if (WindowsSpeech.HasMexicanRecognizer())
+                Check(LocalSpeech.SpanishRecognizerName().IndexOf("México", StringComparison.OrdinalIgnoreCase) >= 0 || (desktop != null && desktop.Culture.Name == "es-MX"), "Se prefiere el reconocimiento mexicano instalado");
         }
 
         private static void TestSettingsMigration()

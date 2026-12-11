@@ -395,10 +395,22 @@ namespace Jarvis
             if (target.Executable != null)
             {
                 string executableName = Path.GetFileNameWithoutExtension(target.Executable);
-                if (executableName.Length > 2 && Regex.IsMatch(executableName, @"^[A-Za-z0-9_-]+$") && !Regex.IsMatch(executableName, @"^(?:update|launcher|main|start|app|application|client|game|bootstrap|bootstrapper)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) aliases.Add(executableName);
+                if (executableName.Length > 2 && !HasAlias(list, executableName) && Regex.IsMatch(executableName, @"^[A-Za-z0-9_-]+$") && !Regex.IsMatch(executableName, @"^(?:update|launcher|main|start|app|application|client|game|bootstrap|bootstrapper)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) aliases.Add(executableName);
             }
             Add(list, id, name, aliases.ToArray(), target);
             list[list.Count - 1].Discovered = true;
+        }
+        private static bool HasAlias(List<Record> list, string name)
+        {
+            // A profile shortcut may share chrome.exe with the fixed Chrome
+            // entry. Its inferred executable alias must not hide that entry.
+            string key = NormalizeAlias(name);
+            foreach (Record record in list)
+            {
+                if (NormalizeAlias(record.Entry.DisplayName) == key) return true;
+                foreach (string alias in record.Entry.Aliases) if (NormalizeAlias(alias) == key) return true;
+            }
+            return false;
         }
         private static bool SameTarget(Target first, Target second)
         {

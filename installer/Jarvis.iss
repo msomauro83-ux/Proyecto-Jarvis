@@ -1,11 +1,11 @@
 #ifdef VerificationBuild
-  #define AppName "Jarvis - Vale Verification 0.4.4"
+  #define AppName "Jarvis - Vale Verification 0.4.6"
   #define AppMutexName "Local\Jarvis.Vale.InstallerVerification"
 #else
   #define AppName "Jarvis - Vale"
   #define AppMutexName "Local\Jarvis.Vale.Desktop"
 #endif
-#define AppVersion "0.4.4"
+#define AppVersion "0.4.6"
 
 [Setup]
 #ifdef VerificationBuild
@@ -18,7 +18,7 @@ AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion} Pre release
 AppPublisher=Proyecto Jarvis
 #ifdef VerificationBuild
-DefaultDirName={localappdata}\Programs\Jarvis-Verification-0.4.4
+DefaultDirName={localappdata}\Programs\Jarvis-Verification-0.4.6
 #else
 DefaultDirName={localappdata}\Programs\Jarvis
 #endif

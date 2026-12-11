@@ -3,6 +3,8 @@ using System.Globalization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Speech.Recognition;
+using System.Text;
+using System.Xml;
 
 namespace Jarvis
 {
@@ -83,6 +85,57 @@ namespace Jarvis
         {
             // Unconstrained dictation competes with commands and never forces a Vale prefix into arbitrary audio.
             return new DictationGrammar { Name = DictationGrammarName };
+        }
+        internal static string CreateWindowsGrammar(string culture)
+        {
+            StringBuilder xml = new StringBuilder();
+            const string ns = "http://www.w3.org/2001/06/grammar";
+            using (XmlWriter writer = XmlWriter.Create(xml, new XmlWriterSettings { OmitXmlDeclaration = true }))
+            {
+                writer.WriteStartElement("grammar", ns);
+                writer.WriteAttributeString("version", "1.0");
+                writer.WriteAttributeString("xml", "lang", null, culture);
+                writer.WriteAttributeString("root", "command");
+                writer.WriteAttributeString("mode", "voice");
+                writer.WriteStartElement("rule", ns);
+                writer.WriteAttributeString("id", "command");
+                writer.WriteAttributeString("scope", "public");
+                writer.WriteStartElement("item", ns);
+                writer.WriteAttributeString("repeat", "0-1");
+                writer.WriteStartElement("one-of", ns);
+                foreach (string wake in new[] { "vale", "dale", "sale", "oye", "hola" }) writer.WriteElementString("item", ns, wake);
+                writer.WriteEndElement();
+                writer.WriteEndElement();
+                WriteOptionalPlease(writer, ns);
+                writer.WriteStartElement("one-of", ns);
+                foreach (string phrase in Commands.Concat(LauncherCommands()).Distinct(StringComparer.OrdinalIgnoreCase)) writer.WriteElementString("item", ns, phrase);
+                writer.WriteEndElement();
+                WriteOptionalPlease(writer, ns);
+                writer.WriteEndElement();
+                writer.WriteEndElement();
+            }
+            return xml.ToString();
+        }
+        private static void WriteOptionalPlease(XmlWriter writer, string ns)
+        {
+            writer.WriteStartElement("item", ns);
+            writer.WriteAttributeString("repeat", "0-1");
+            writer.WriteString("por favor");
+            writer.WriteEndElement();
+        }
+        internal static bool AcceptsWindows(string text, Windows.Media.SpeechRecognition.SpeechRecognitionConfidence confidence)
+        {
+            if (confidence != Windows.Media.SpeechRecognition.SpeechRecognitionConfidence.High && confidence != Windows.Media.SpeechRecognition.SpeechRecognitionConfidence.Medium) return false;
+            string command;
+            return CommandParser.TryWake(text, out command) && !String.IsNullOrWhiteSpace(command)
+                && (CommandParser.Parse(text) != null || CommandParser.ParseAssistantCommand(text) != AssistantCommand.None);
+        }
+        internal static bool AcceptsDesktop(string text, int confidence, int wakeConfidence)
+        {
+            // SAPI confidence: -1 low, 0 normal, 1 high. Require normal or
+            // better for both the phrase and the actual leading wake word.
+            return confidence >= 0 && confidence <= 1 && wakeConfidence >= 0 && wakeConfidence <= 1
+                && AcceptsWindows(text, Windows.Media.SpeechRecognition.SpeechRecognitionConfidence.Medium);
         }
         public static bool Accepts(RecognitionResult result)
         {
