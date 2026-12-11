@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proyecto Jarvis · Vale | Asistente de voz local para Windows</title>
+  <meta name="description" content="Jarvis · Vale es un asistente de comandos de voz local para Windows. Descarga la versión publicada y consulta la configuración, los comandos y el código fuente.">
+  <link rel="canonical" href="https://jarvis.vility.cl/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:site_name" content="Proyecto Jarvis · Vale">
+  <meta property="og:title" content="Proyecto Jarvis · Vale">
+  <meta property="og:description" content="Asistente de comandos de voz local para Windows. Descargas, configuración y código fuente.">
+  <meta property="og:url" content="https://jarvis.vility.cl/">
+  <meta property="og:image" content="https://jarvis.vility.cl/web-assets/jarvis-social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Proyecto Jarvis · Vale y captura de su interfaz de escritorio">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Proyecto Jarvis · Vale">
+  <meta name="twitter:description" content="Asistente de comandos de voz local para Windows. Descargas, configuración y código fuente.">
+  <meta name="twitter:image" content="https://jarvis.vility.cl/web-assets/jarvis-social.png">
+  <meta name="twitter:image:alt" content="Proyecto Jarvis · Vale y captura de su interfaz de escritorio">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="web-assets/jarvis.ico" sizes="64x64">
+  <link rel="stylesheet" href="web-assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://jarvis.vility.cl/#sitio",
+        "url": "https://jarvis.vility.cl/",
+        "name": "Proyecto Jarvis · Vale",
+        "inLanguage": "es"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://jarvis.vility.cl/#aplicacion",
+        "url": "https://jarvis.vility.cl/",
+        "name": "Jarvis · Vale",
+        "description": "Asistente de comandos de voz local para Windows.",
+        "operatingSystem": "Windows",
+        "applicationCategory": "UtilitiesApplication",
+        "softwareVersion": "0.4.6",
+        "license": "https://github.com/msomauro83-ux/Proyecto-Jarvis/blob/main/LICENSE",
+        "sameAs": "https://github.com/msomauro83-ux/Proyecto-Jarvis"
+      }
+    ]
+  }
+  </script>
+</head>
+<body id="inicio">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#inicio">
+        <span class="brand-mark"><img src="web-assets/jarvis.ico" width="27" height="27" alt=""></span>
+        <span>Jarvis <span class="brand-divider">·</span> Vale</span>
+      </a>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="#funciones">Funciones</a>
+        <a href="#configuracion">Configuración</a>
+        <a href="#descargas">Descargas</a>
+        <a href="#codigo">Código</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <section class="hero" aria-labelledby="titulo">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="windows-icon" aria-hidden="true"></span> Aplicación de escritorio para Windows</p>
+          <h1 id="titulo">Proyecto Jarvis <span>· Vale</span></h1>
+          <p class="hero-description">Controla tu PC con comandos de voz. Con el reconocimiento local de Windows, puedes abrir aplicaciones del catálogo y seguir dando órdenes con Jarvis en la bandeja.</p>
+          <div class="actions">
+            <a class="button button-primary" href="#descargas">Descargar para Windows</a>
+            <a class="button button-secondary" href="https://github.com/msomauro83-ux/Proyecto-Jarvis">Ver en GitHub</a>
+          </div>
+          <dl class="versions">
+            <div><dt>Código fuente</dt><dd>0.4.6</dd></div>
+            <div><dt>Instalador publicado</dt><dd>0.4.3 <span>prelanzamiento</span></dd></div>
+          </dl>
+        </div>
+        <figure class="app-figure">
+          <div class="app-frame">
+            <img src="web-assets/jarvis-043.webp" width="1026" height="785" fetchpriority="high" alt="Ventana de Jarvis con el micrófono activo, controles para pausar la escucha y campo para escribir comandos.">
+          </div>
+          <figcaption>Interfaz de Jarvis · Vale 0.4.3</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="funciones" class="band" aria-labelledby="funciones-titulo">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2 id="funciones-titulo">Así funciona Jarvis</h2>
+          <p>Empieza cada comando de voz con «Vale».</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <h3>Comandos de voz locales</h3>
+            <p>Con el motor OneCore de español de México, los comandos del catálogo funcionan sin Internet. Jarvis ejecuta los comandos que superan el filtro de confianza.</p>
+          </article>
+          <article class="feature">
+            <h3>Escucha desde la bandeja</h3>
+            <p>Con el motor mexicano y el micrófono activo, la escucha sigue al minimizar, cerrar la ventana o pulsar <strong>Ir a la bandeja</strong>. Usa el icono V o <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>V</kbd> para pausar o reactivar el micrófono.</p>
+          </article>
+          <article class="feature">
+            <h3>Confirmaciones con Sabina</h3>
+            <p>Jarvis usa la voz <strong>Microsoft Sabina Desktop (es-MX)</strong> cuando está instalada y activas la confirmación por voz. También puedes escribir comandos en la aplicación.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="configuracion" class="band" aria-labelledby="config-titulo">
+      <div class="wrap guide-grid">
+        <div class="section-intro">
+          <h2 id="config-titulo">Configura la escucha</h2>
+          <p>Guía para Jarvis · Vale 0.4.6 según el README del proyecto.</p>
+          <a class="text-link" href="https://github.com/msomauro83-ux/Proyecto-Jarvis/blob/main/README.md">Leer el README en GitHub</a>
+        </div>
+        <div class="guide-content">
+          <ol class="steps">
+            <li>
+              <h3>Activa el micrófono</h3>
+              <p>Si abres Jarvis desde su acceso directo, el micrófono comienza en pausa. Actívalo en la aplicación o desde el icono V de la bandeja.</p>
+            </li>
+            <li>
+              <h3>Habilita la respuesta hablada</h3>
+              <p>En <strong>Ajustes</strong>, activa «Confirmar acciones con la voz local de Windows». Con el micrófono activo, di <strong>«Vale, me escuchas»</strong> para probar la respuesta. También puedes decir <strong>«Vale, abre Jarvis»</strong> desde otra aplicación.</p>
+            </li>
+            <li>
+              <h3>Activa el inicio automático si lo necesitas</h3>
+              <p>En <strong>Ajustes</strong>, activa «Iniciar en la bandeja al entrar a Windows con el micrófono activo» y guarda. Jarvis empezará a escuchar la próxima vez que inicies sesión. Pausa la escucha o elige <strong>Salir de Jarvis</strong> para detenerla.</p>
+            </li>
+          </ol>
+          <div class="faq" aria-label="Solución de problemas">
+            <details>
+              <summary>Windows no ofrece reconocimiento local</summary>
+              <p>En <strong>Configuración de Windows › Hora e idioma</strong>, abre las opciones de <strong>Español (México)</strong> y comprueba que esté instalado <strong>Reconocimiento de voz</strong>. Para instalar Sabina, revisa también <strong>Texto a voz</strong>. Mantén Español (México) en <strong>Idiomas preferidos</strong>. Jarvis puede usar un motor clásico de español disponible si falta OneCore de es-MX. Verás el idioma elegido cuando actives la escucha y en <strong>Actividad</strong>.</p>
+            </details>
+            <details>
+              <summary>Jarvis no reconoce mi voz o no responde en voz alta</summary>
+              <p>Revisa el dispositivo de entrada, los permisos del micrófono y la sección <strong>Actividad</strong>. Si Jarvis reconoce el comando pero no habla, revisa la confirmación por voz, el volumen y el dispositivo de salida. Si Sabina no está disponible, Jarvis prueba otra voz de español de México, luego otra de español y, por último, la predeterminada de Windows. Esta selección se aplica dentro de Jarvis.</p>
+            </details>
+            <details>
+              <summary>Dictado libre y búsquedas por voz</summary>
+              <p>Puedes escribir texto libre y búsquedas dentro de Jarvis. Por voz, estas funciones requieren un motor clásico compatible con dictado. Jarvis no activa servicios de dictado en línea.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="descargas" class="band download-band" aria-labelledby="descargas-titulo">
+      <div class="wrap">
+        <div class="download-panel">
+          <div>
+            <h2 id="descargas-titulo">Descarga Jarvis · Vale</h2>
+            <p>El instalador publicado en GitHub es el prelanzamiento <strong>0.4.3</strong> para Windows. Jarvis se desarrolló para una configuración personal y puede requerir ajustes en otros equipos.</p>
+          </div>
+          <div class="download-actions">
+            <a class="button button-primary" href="https://github.com/msomauro83-ux/Proyecto-Jarvis/releases/download/V.0.4.3/Jarvis-Vale-Setup-0.4.3.exe">Descargar instalador 0.4.3</a>
+            <p class="download-meta">EXE para Windows · 2,08 MB</p>
+            <a class="text-link" href="https://github.com/msomauro83-ux/Proyecto-Jarvis/releases">Ver publicaciones en GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="codigo" class="band" aria-labelledby="codigo-titulo">
+      <div class="wrap guide-grid">
+        <div class="section-intro">
+          <h2 id="codigo-titulo">Código fuente y compilación</h2>
+          <p>Proyecto en C# para Windows bajo licencia MIT.</p>
+          <a class="text-link" href="https://github.com/msomauro83-ux/Proyecto-Jarvis">Consultar el repositorio</a>
+        </div>
+        <div class="guide-content code-guide">
+          <p>Para verificar y compilar la versión <strong>0.4.6</strong> documentada en la rama principal, ejecuta estos scripts con PowerShell desde el repositorio.</p>
+          <pre aria-label="Comandos de PowerShell"><code>.\test.ps1
+.\installer.ps1
+.\package.ps1 -SkipBuild</code></pre>
+          <p>El instalador se genera en <code>artifacts\Jarvis-Vale-Setup-0.4.6.exe</code> y el ejecutable en <code>dist\Jarvis.exe</code>. Puedes indicar la ruta de Inno Setup con <code>-CompilerPath</code> al ejecutar <code>installer.ps1</code>.</p>
+          <div class="faq">
+            <details>
+              <summary>Pruebas de voz y bandeja</summary>
+              <p><code>test-speech.ps1</code> prueba el reconocimiento de un WAV de Sabina con la gramática completa de es-MX y la ventana visible, minimizada y oculta. La prueba de interfaz comprueba que llegan los comandos desde la bandeja y que se descartan al pausar. Para probar el micrófono real, di «Vale, me escuchas».</p>
+              <p>Las pruebas no reinician Windows, no reproducen audio ni ejecutan acciones del PC.</p>
+            </details>
+            <details>
+              <summary>Comando de inicio automático</summary>
+              <p>Jarvis inicia con <code>"ruta\Jarvis.exe" --tray --listen</code>. Si el micrófono aún no está listo, Jarvis hace hasta tres intentos con cinco segundos entre ellos. Pausar o salir cancela los reintentos. Al guardar los ajustes, Jarvis actualiza las entradas de inicio de versiones anteriores. Los controles para suspender, bloquear o apagar el equipo conservan su comportamiento.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#inicio">
+        <span class="brand-mark"><img src="web-assets/jarvis.ico" width="25" height="25" alt=""></span>
+        <span>Proyecto Jarvis <span class="brand-divider">·</span> Vale</span>
+      </a>
+      <nav aria-label="Enlaces del proyecto">
+        <a href="https://github.com/msomauro83-ux/Proyecto-Jarvis">GitHub</a>
+        <a href="https://github.com/msomauro83-ux/Proyecto-Jarvis/blob/main/LICENSE">Licencia MIT</a>
+        <a href="https://jarvis.vility.cl/">Sitio en GitHub Pages</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
